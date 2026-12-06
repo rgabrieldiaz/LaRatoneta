@@ -476,8 +476,8 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
                   </label>
                   <input
                     type="number"
-                    step="1"
-                    min="1"
+                    step="any"
+                    min="0.01"
                     value={Math.abs(editingExpense.amount) || ''}
                     onChange={(e) =>
                       setEditingExpense({
