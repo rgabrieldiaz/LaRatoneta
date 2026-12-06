@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Expense, Category, CategoryBudgets } from '../lib/types';
 import { 
   PieChart as PieIcon, 
@@ -53,7 +53,13 @@ export function CategoryPieChart({
   const [currency, setCurrency] = useState<'ARS' | 'USD'>('ARS');
   const [chartType, setChartType] = useState<'PIE' | 'BAR'>('PIE');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      setIsOpen(true);
+    }
+  }, []);
 
   // 1. Group and calculate totals per category for active currency
   const { slices, totalAmount, totalCount } = useMemo(() => {
@@ -208,29 +214,26 @@ export function CategoryPieChart({
             <PieIcon className="w-5 h-5 text-black" />
           </div>
           <div>
-            <h2 className="font-black text-base sm:text-lg uppercase tracking-tight text-black flex items-center gap-2 flex-wrap">
-              <span>GASTOS POR CATEGORÍA</span>
-              <span className="text-xs bg-black text-white px-2.5 py-0.5 rounded uppercase font-black">
-                {selectedMonthLabel}
-              </span>
+            <h2 className="font-black text-sm sm:text-base uppercase tracking-tight text-black leading-none">
+              GASTOS POR CATEGORÍA
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-bold">
+            <p className="text-[11px] text-slate-600 font-bold mt-0.5">
               Distribución porcentual de los consumos del período
             </p>
           </div>
         </div>
 
-        {/* Mobile-only Triangle Toggle */}
+        {/* Triangle Toggle (collapsed on mobile, open on desktop) */}
         <button
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden py-1 flex items-center gap-1.5 text-xs font-black uppercase text-slate-700 hover:text-black"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="py-1 flex items-center gap-1.5 text-xs font-black uppercase text-slate-700 hover:text-black"
           aria-label="Mostrar u ocultar gráfico por categoría"
         >
-          <span>{mobileOpen ? 'Ocultar' : 'Ver'}</span>
+          <span>{isOpen ? 'Ocultar' : 'Ver'}</span>
           <span
             className={`inline-block text-xs text-black transition-transform duration-200 ${
-              mobileOpen ? 'rotate-0' : '-rotate-90'
+              isOpen ? 'rotate-0' : '-rotate-90'
             }`}
           >
             ▼
@@ -238,10 +241,15 @@ export function CategoryPieChart({
         </button>
       </div>
 
-      <div className={mobileOpen ? 'block space-y-5' : 'hidden md:block md:space-y-5'}>
-        {/* Controls: Pie / Bar Switch + Topes */}
+      {isOpen && (
+      <div className="space-y-5">
+        {/* Controls: Month badge + Pie / Bar Switch + Topes */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="inline-flex bg-white border-[2px] border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000]">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs bg-black text-white px-2.5 py-1 rounded uppercase font-black">
+              {selectedMonthLabel}
+            </span>
+            <div className="inline-flex bg-white border-[2px] border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000]">
             <button
               type="button"
               onClick={() => setChartType('PIE')}
@@ -264,6 +272,7 @@ export function CategoryPieChart({
               <BarChart3 className="w-3.5 h-3.5" />
               <span>Barras</span>
             </button>
+            </div>
           </div>
 
           {onOpenBudgetsModal && (
@@ -477,6 +486,7 @@ export function CategoryPieChart({
         </div>
       )}
       </div>
+      )}
 
     </div>
   );

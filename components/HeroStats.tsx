@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Expense } from '../lib/types';
 import { Wallet, DollarSign, Banknote, Smartphone, Briefcase, TrendingUp, Edit3 } from 'lucide-react';
 
@@ -18,6 +18,12 @@ export function HeroStats({
   onOpenSalaryModal,
 }: HeroStatsProps) {
   const [showMobileDetails, setShowMobileDetails] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      setShowMobileDetails(true);
+    }
+  }, []);
   // Calculate Totals
   const totalARS = expenses
     .filter(e => e.currency === 'ARS')
@@ -168,8 +174,8 @@ export function HeroStats({
         </div>
       </div>
 
-      {/* Mobile-only Triangle Toggle for Breakdown & Metrics */}
-      <div className="md:hidden flex justify-end">
+      {/* Triangle Toggle for Breakdown & Metrics (collapsed on mobile, open on desktop) */}
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={() => setShowMobileDetails((prev) => !prev)}
@@ -186,8 +192,9 @@ export function HeroStats({
         </button>
       </div>
 
-      {/* Cash vs Account vs Credit Bar + Quick Metrics (collapsible on mobile) */}
-      <div className={`${showMobileDetails ? 'space-y-5' : 'hidden md:block md:space-y-5'}`}>
+      {/* Cash vs Account vs Credit Bar + Quick Metrics */}
+      {showMobileDetails && (
+      <div className="space-y-5">
       {/* Cash vs Account vs Credit Bar */}
       <div className="bg-[#F8F8F8] border-[2px] border-black rounded-xl p-3.5 space-y-2.5 shadow-[2px_2px_0px_#000]">
         <div className="flex items-center justify-between text-xs sm:text-sm font-black flex-wrap gap-2">
@@ -242,6 +249,7 @@ export function HeroStats({
         </div>
       </div>
       </div>
+      )}
     </div>
   );
 }
