@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { Expense, Category, CategoryBudgets } from '../lib/types';
 import { 
   PieChart as PieIcon, 
+  BarChart3,
   Store, 
   Utensils, 
   Car, 
@@ -50,6 +51,7 @@ export function CategoryPieChart({
   onOpenBudgetsModal,
 }: CategoryPieChartProps) {
   const [currency, setCurrency] = useState<'ARS' | 'USD'>('ARS');
+  const [chartType, setChartType] = useState<'PIE' | 'BAR'>('PIE');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -218,17 +220,45 @@ export function CategoryPieChart({
           </div>
         </div>
 
-        {onOpenBudgetsModal && (
-          <button
-            type="button"
-            onClick={onOpenBudgetsModal}
-            className="brutal-btn bg-[#FFF9D2] hover:bg-[#FFE500] text-black px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black flex items-center gap-1.5 shadow-[2px_2px_0px_#000]"
-            title="Configurar topes mensuales por categoría"
-          >
-            <Target className="w-4 h-4 text-black" />
-            <span>Topes</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Pie / Bar Switch */}
+          <div className="inline-flex bg-white border-[2px] border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000]">
+            <button
+              type="button"
+              onClick={() => setChartType('PIE')}
+              className={`px-2.5 py-1 text-xs font-black flex items-center gap-1 transition-colors ${
+                chartType === 'PIE' ? 'bg-[#FFE500] text-black' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+              title="Ver gráfico de torta"
+            >
+              <PieIcon className="w-3.5 h-3.5" />
+              <span>Torta</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setChartType('BAR')}
+              className={`px-2.5 py-1 text-xs font-black flex items-center gap-1 border-l-[2px] border-black transition-colors ${
+                chartType === 'BAR' ? 'bg-[#FFE500] text-black' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+              title="Ver gráfico de barras"
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Barras</span>
+            </button>
+          </div>
+
+          {onOpenBudgetsModal && (
+            <button
+              type="button"
+              onClick={onOpenBudgetsModal}
+              className="brutal-btn bg-[#FFF9D2] hover:bg-[#FFE500] text-black px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black flex items-center gap-1.5 shadow-[2px_2px_0px_#000]"
+              title="Configurar topes mensuales por categoría"
+            >
+              <Target className="w-4 h-4 text-black" />
+              <span>Topes</span>
+            </button>
+          )}
+        </div>
 
         {/* Mobile-only Triangle Toggle */}
         <button
@@ -259,6 +289,33 @@ export function CategoryPieChart({
           <p className="text-xs font-bold text-slate-600">
             No hay gastos registrados en {currency === 'ARS' ? 'Pesos' : 'Dólares'} para este mes.
           </p>
+        </div>
+      ) : chartType === 'BAR' ? (
+        <div className="space-y-3 py-1">
+          {slices.map((slice) => {
+            const maxAmount = slices[0]?.amount || 1;
+            const barWidthPct = Math.max(4, Math.round((slice.amount / maxAmount) * 100));
+            return (
+              <div key={slice.category} className="space-y-1">
+                <div className="flex items-center justify-between text-xs sm:text-sm font-black">
+                  <span className="flex items-center gap-1.5 text-black truncate">
+                    {getCategoryIcon(slice.category)}
+                    <span>{slice.category}</span>
+                  </span>
+                  <span className="text-black shrink-0 ml-2">
+                    {formatCurrency(slice.amount)}{' '}
+                    <span className="text-slate-500 font-bold text-xs">({slice.percentage.toFixed(1)}%)</span>
+                  </span>
+                </div>
+                <div className="w-full h-5 bg-[#F8F8F8] border-[2px] border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000]">
+                  <div
+                    className="h-full border-r-[2px] border-black transition-all duration-500"
+                    style={{ width: `${barWidthPct}%`, backgroundColor: slice.color }}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
