@@ -209,7 +209,7 @@ export function CategoryPieChart({
           </div>
           <div>
             <h2 className="font-black text-base sm:text-lg uppercase tracking-tight text-black flex items-center gap-2 flex-wrap">
-              <span>GRÁFICO DE TORTA POR CATEGORÍA</span>
+              <span>GASTOS POR CATEGORÍA</span>
               <span className="text-xs bg-black text-white px-2.5 py-0.5 rounded uppercase font-black">
                 {selectedMonthLabel}
               </span>
@@ -220,8 +220,27 @@ export function CategoryPieChart({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Pie / Bar Switch */}
+        {/* Mobile-only Triangle Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          className="md:hidden py-1 flex items-center gap-1.5 text-xs font-black uppercase text-slate-700 hover:text-black"
+          aria-label="Mostrar u ocultar gráfico por categoría"
+        >
+          <span>{mobileOpen ? 'Ocultar' : 'Ver'}</span>
+          <span
+            className={`inline-block text-xs text-black transition-transform duration-200 ${
+              mobileOpen ? 'rotate-0' : '-rotate-90'
+            }`}
+          >
+            ▼
+          </span>
+        </button>
+      </div>
+
+      <div className={mobileOpen ? 'block space-y-5' : 'hidden md:block md:space-y-5'}>
+        {/* Controls: Pie / Bar Switch + Topes */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="inline-flex bg-white border-[2px] border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000]">
             <button
               type="button"
@@ -259,26 +278,6 @@ export function CategoryPieChart({
             </button>
           )}
         </div>
-
-        {/* Mobile-only Triangle Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden py-1 flex items-center gap-1.5 text-xs font-black uppercase text-slate-700 hover:text-black"
-          aria-label="Mostrar u ocultar gráfico de torta"
-        >
-          <span>{mobileOpen ? 'Ocultar' : 'Ver'}</span>
-          <span
-            className={`inline-block text-xs text-black transition-transform duration-200 ${
-              mobileOpen ? 'rotate-0' : '-rotate-90'
-            }`}
-          >
-            ▼
-          </span>
-        </button>
-      </div>
-
-      <div className={mobileOpen ? 'block space-y-5' : 'hidden md:block md:space-y-5'}>
 
       {/* Main Content Area */}
       {slices.length === 0 ? (
