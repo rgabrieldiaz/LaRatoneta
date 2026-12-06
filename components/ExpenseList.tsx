@@ -276,29 +276,76 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
           filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white border-[3px] border-black rounded-xl p-3.5 sm:p-4 shadow-[3px_3px_0px_#000] flex items-center justify-between gap-3 hover:translate-x-0.5 transition-transform"
+              className="bg-white border-[3px] border-black rounded-xl p-3.5 sm:p-4 shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:translate-x-0.5 transition-transform"
             >
               {/* Left: Icon & Info */}
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-12 h-12 rounded-lg bg-[#F4F4F4] border-[2px] border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
+              <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-[#F4F4F4] border-[2px] border-black flex items-center justify-center shrink-0 shadow-[1px_1px_0px_#000]">
                   {getCategoryIcon(item.category, item.method)}
                 </div>
 
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-black text-base sm:text-lg text-black truncate leading-tight">
-                      {item.title}
-                    </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  {/* Top row on mobile: Title + Amount */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
+                      <span className="font-black text-base sm:text-lg text-black leading-tight break-words">
+                        {item.title}
+                      </span>
+                      {(item.amount < 0 || item.isRefund) && (
+                        <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-500 shrink-0">
+                          💸 Reintegro
+                        </span>
+                      )}
+                      {item.discountAmount && item.discountAmount > 0 && (
+                        <span
+                          className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-500 shrink-0"
+                          title={`Ticket original: $${(item.grossAmount || (item.amount + item.discountAmount)).toLocaleString('es-AR')}`}
+                        >
+                          🎉 Promo -${item.discountAmount.toLocaleString('es-AR')}
+                        </span>
+                      )}
+                      {item.installments && (
+                        <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-purple-100 text-purple-900 border border-purple-400 shrink-0">
+                          💳 Cuota {item.installments.current}/{item.installments.total}
+                        </span>
+                      )}
+                      <span className="hidden sm:inline-flex">
+                        {getMethodBadge(item.method, item.currency)}
+                      </span>
+                    </div>
+
+                    {/* Mobile-only Amount */}
+                    <div className="sm:hidden text-right shrink-0">
+                      {item.grossAmount && item.discountAmount && item.discountAmount > 0 ? (
+                        <span className="text-[10px] font-bold text-slate-400 line-through block leading-none mb-0.5">
+                          ${item.grossAmount.toLocaleString('es-AR')}
+                        </span>
+                      ) : null}
+                      <span
+                        className={`font-black text-base block leading-tight ${
+                          item.amount < 0 || item.isRefund ? 'text-emerald-600' : 'text-black'
+                        }`}
+                      >
+                        {item.currency === 'USD'
+                          ? item.amount < 0 || item.isRefund
+                            ? `+U$S ${Math.abs(item.amount).toFixed(2)}`
+                            : `U$S ${item.amount.toFixed(2)}`
+                          : item.amount < 0 || item.isRefund
+                          ? `+$${Math.abs(item.amount).toLocaleString('es-AR')}`
+                          : `-$${item.amount.toLocaleString('es-AR')}`}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Mobile-only Badges row */}
+                  <div className="flex sm:hidden items-center gap-1.5 flex-wrap">
                     {(item.amount < 0 || item.isRefund) && (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-500 shrink-0">
                         💸 Reintegro
                       </span>
                     )}
                     {item.discountAmount && item.discountAmount > 0 && (
-                      <span
-                        className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-500 shrink-0"
-                        title={`Ticket original: $${(item.grossAmount || (item.amount + item.discountAmount)).toLocaleString('es-AR')}`}
-                      >
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-500 shrink-0">
                         🎉 Promo -${item.discountAmount.toLocaleString('es-AR')}
                       </span>
                     )}
@@ -309,7 +356,8 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
                     )}
                     {getMethodBadge(item.method, item.currency)}
                   </div>
-                  <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 flex-wrap">
+
+                  <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold text-slate-600 flex-wrap">
                     <span>{item.category}</span>
                     <span>•</span>
                     <span className="font-mono">{item.date}</span>
@@ -323,9 +371,9 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
                 </div>
               </div>
 
-              {/* Right: Amount, Edit & Delete */}
-              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                <div className="text-right mr-1">
+              {/* Right: Desktop Amount + Edit & Delete */}
+              <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                <div className="hidden sm:block text-right mr-1">
                   {item.grossAmount && item.discountAmount && item.discountAmount > 0 ? (
                     <span className="text-[11px] font-bold text-slate-400 line-through block leading-none mb-0.5">
                       ${item.grossAmount.toLocaleString('es-AR')}
