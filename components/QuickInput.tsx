@@ -37,6 +37,7 @@ export function QuickInput({
   merchantRules,
 }: QuickInputProps) {
   const [mode, setMode] = useState<'QUICK' | 'MANUAL'>('QUICK');
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [inputVal, setInputVal] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [voiceHint, setVoiceHint] = useState<string | null>(null);
@@ -328,9 +329,20 @@ export function QuickInput({
           <div className="inline-flex bg-white border-[2px] border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000]">
             <button
               type="button"
-              onClick={() => setMode('QUICK')}
+              onClick={() => {
+                if (mode === 'QUICK') {
+                  setMobileOpen((prev) => !prev);
+                } else {
+                  setMode('QUICK');
+                  setMobileOpen(true);
+                }
+              }}
               className={`px-2.5 py-1 text-xs font-black flex items-center gap-1 transition-colors ${
-                mode === 'QUICK' ? 'bg-[#FFE500] text-black' : 'text-slate-600 hover:bg-slate-50'
+                mode === 'QUICK' && mobileOpen
+                  ? 'bg-[#FFE500] text-black'
+                  : mode === 'QUICK'
+                  ? 'md:bg-[#FFE500] md:text-black bg-white text-slate-600 hover:bg-slate-50'
+                  : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
               <Zap className="w-3 h-3" />
@@ -338,9 +350,20 @@ export function QuickInput({
             </button>
             <button
               type="button"
-              onClick={() => setMode('MANUAL')}
+              onClick={() => {
+                if (mode === 'MANUAL') {
+                  setMobileOpen((prev) => !prev);
+                } else {
+                  setMode('MANUAL');
+                  setMobileOpen(true);
+                }
+              }}
               className={`px-2.5 py-1 text-xs font-black flex items-center gap-1 border-l-[2px] border-black transition-colors ${
-                mode === 'MANUAL' ? 'bg-[#FFE500] text-black' : 'text-slate-600 hover:bg-slate-50'
+                mode === 'MANUAL' && mobileOpen
+                  ? 'bg-[#FFE500] text-black'
+                  : mode === 'MANUAL'
+                  ? 'md:bg-[#FFE500] md:text-black bg-white text-slate-600 hover:bg-slate-50'
+                  : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
               <SlidersHorizontal className="w-3 h-3" />
@@ -373,6 +396,7 @@ export function QuickInput({
         </div>
       </div>
 
+      <div className={mobileOpen ? 'block' : 'hidden md:block'}>
       {mode === 'QUICK' ? (
         <>
           {/* Quick Text Input Form */}
@@ -777,6 +801,7 @@ export function QuickInput({
           </div>
         </form>
       )}
+      </div>
     </div>
   );
 }

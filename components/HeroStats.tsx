@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Expense } from '../lib/types';
 import { Wallet, DollarSign, Banknote, Smartphone, Briefcase, TrendingUp, Edit3 } from 'lucide-react';
 
@@ -17,6 +17,7 @@ export function HeroStats({
   salaryARS = 1200000,
   onOpenSalaryModal,
 }: HeroStatsProps) {
+  const [showMobileDetails, setShowMobileDetails] = useState(false);
   // Calculate Totals
   const totalARS = expenses
     .filter(e => e.currency === 'ARS')
@@ -167,6 +168,24 @@ export function HeroStats({
         </div>
       </div>
 
+      {/* Mobile-only Cheese Slice Toggle for Breakdown & Metrics */}
+      <button
+        type="button"
+        onClick={() => setShowMobileDetails((prev) => !prev)}
+        className="md:hidden w-full flex items-center justify-between px-3.5 py-2 bg-[#F8F8F8] border-[2px] border-black rounded-xl text-xs font-black uppercase shadow-[2px_2px_0px_#000]"
+      >
+        <span>{showMobileDetails ? 'Ocultar detalle de medios y métricas' : 'Ver detalle de medios y métricas'}</span>
+        <span
+          className={`inline-block text-base transition-transform duration-200 ${
+            showMobileDetails ? 'rotate-0' : '-rotate-90'
+          }`}
+        >
+          🧀
+        </span>
+      </button>
+
+      {/* Cash vs Account vs Credit Bar + Quick Metrics (collapsible on mobile) */}
+      <div className={`${showMobileDetails ? 'space-y-5' : 'hidden md:block md:space-y-5'}`}>
       {/* Cash vs Account vs Credit Bar */}
       <div className="bg-[#F8F8F8] border-[2px] border-black rounded-xl p-3.5 space-y-2.5 shadow-[2px_2px_0px_#000]">
         <div className="flex items-center justify-between text-xs sm:text-sm font-black flex-wrap gap-2">
@@ -219,6 +238,7 @@ export function HeroStats({
             {highestExpense ? `${highestExpense.title}: ${formatARS(highestExpense.amount)}` : '—'}
           </span>
         </div>
+      </div>
       </div>
     </div>
   );

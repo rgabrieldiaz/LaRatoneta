@@ -51,6 +51,7 @@ export function CategoryPieChart({
 }: CategoryPieChartProps) {
   const [currency, setCurrency] = useState<'ARS' | 'USD'>('ARS');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   // 1. Group and calculate totals per category for active currency
   const { slices, totalAmount, totalCount } = useMemo(() => {
@@ -228,7 +229,26 @@ export function CategoryPieChart({
             <span>Topes</span>
           </button>
         )}
+
+        {/* Mobile-only Cheese Slice Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          className="md:hidden px-2.5 py-1.5 bg-[#FFF9D2] border-[2px] border-black rounded-lg shadow-[2px_2px_0px_#000] flex items-center gap-1.5 text-xs font-black uppercase"
+          aria-label="Mostrar u ocultar gráfico de torta"
+        >
+          <span>{mobileOpen ? 'Ocultar' : 'Ver'}</span>
+          <span
+            className={`inline-block text-base transition-transform duration-200 ${
+              mobileOpen ? 'rotate-0' : '-rotate-90'
+            }`}
+          >
+            🧀
+          </span>
+        </button>
       </div>
+
+      <div className={mobileOpen ? 'block space-y-5' : 'hidden md:block md:space-y-5'}>
 
       {/* Main Content Area */}
       {slices.length === 0 ? (
@@ -400,6 +420,7 @@ export function CategoryPieChart({
 
         </div>
       )}
+      </div>
 
     </div>
   );
