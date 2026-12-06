@@ -299,43 +299,88 @@ export function CategoryPieChart({
           </p>
         </div>
       ) : chartType === 'BAR' ? (
-        <div className="pt-4 pb-2 overflow-x-auto">
-          <div className="min-w-[320px] flex items-end justify-around gap-2 sm:gap-4 h-56 pt-6 px-2 border-b-[2.5px] border-black">
+        <div className="space-y-3 pt-1">
+          {/* Interactive Detail Banner (tap on mobile / hover on desktop) */}
+          <div className="min-h-[44px] flex items-center justify-between px-3 py-2 bg-[#F8F8F8] border-[2px] border-black rounded-xl shadow-[2px_2px_0px_#000] text-xs font-black">
+            {activeHoveredSlice ? (
+              <>
+                <span className="flex items-center gap-1.5 text-black truncate">
+                  <span
+                    className="w-3 h-3 rounded-sm border border-black shrink-0"
+                    style={{ backgroundColor: activeHoveredSlice.color }}
+                  />
+                  <span>{activeHoveredSlice.category}</span>
+                </span>
+                <span className="text-black shrink-0 ml-2">
+                  {formatCurrency(activeHoveredSlice.amount)}{' '}
+                  <span className="text-emerald-700">({activeHoveredSlice.percentage.toFixed(1)}%)</span>
+                </span>
+              </>
+            ) : (
+              <span className="text-slate-500 font-bold">
+                👆 Tocá o pasá el mouse por una barra para ver el detalle
+              </span>
+            )}
+          </div>
+
+          {/* Aligned Vertical Bars + Icons Grid */}
+          <div
+            className="grid gap-1.5 sm:gap-3 items-end h-52 pt-6 px-1 border-b-[2.5px] border-black"
+            style={{ gridTemplateColumns: `repeat(${slices.length}, minmax(0, 1fr))` }}
+          >
             {slices.map((slice) => {
               const maxAmount = slices[0]?.amount || 1;
               const barHeightPct = Math.max(8, Math.round((slice.amount / maxAmount) * 100));
+              const isSelected = hoveredCategory === slice.category;
               return (
-                <div
+                <button
                   key={slice.category}
-                  className="flex-1 max-w-[72px] h-full flex flex-col items-center justify-end group"
+                  type="button"
+                  onClick={() =>
+                    setHoveredCategory(isSelected ? null : slice.category)
+                  }
+                  onMouseEnter={() => setHoveredCategory(slice.category)}
+                  onMouseLeave={() => setHoveredCategory(null)}
+                  className="h-full flex flex-col items-center justify-end group focus:outline-none"
                   title={`${slice.category}: ${formatCurrency(slice.amount)} (${slice.percentage.toFixed(1)}%)`}
                 >
                   <span className="text-[10px] sm:text-xs font-black text-black mb-1 whitespace-nowrap">
                     {slice.percentage.toFixed(0)}%
                   </span>
                   <div
-                    className="w-full max-w-[44px] border-[2px] border-b-0 border-black rounded-t-lg shadow-[2px_-1px_0px_#000] transition-all duration-500 group-hover:opacity-90"
+                    className={`w-full max-w-[40px] border-[2px] border-b-0 border-black rounded-t-lg shadow-[2px_-1px_0px_#000] transition-all duration-300 ${
+                      isSelected ? 'ring-2 ring-black scale-[1.03]' : 'group-hover:opacity-90'
+                    }`}
                     style={{ height: `${barHeightPct}%`, backgroundColor: slice.color }}
                   />
-                </div>
+                </button>
               );
             })}
           </div>
-          <div className="min-w-[320px] flex items-start justify-around gap-2 sm:gap-4 px-2 pt-2">
-            {slices.map((slice) => (
-              <div
-                key={`label-${slice.category}`}
-                className="flex-1 max-w-[72px] flex flex-col items-center text-center gap-0.5"
-              >
-                <span className="text-black">{getCategoryIcon(slice.category)}</span>
-                <span className="text-[10px] font-black text-slate-700 leading-tight line-clamp-2">
-                  {slice.category}
-                </span>
-                <span className="text-[10px] font-bold text-slate-500">
-                  {formatCurrency(slice.amount)}
-                </span>
-              </div>
-            ))}
+
+          {/* Aligned Category Icons Row */}
+          <div
+            className="grid gap-1.5 sm:gap-3 px-1 pt-1"
+            style={{ gridTemplateColumns: `repeat(${slices.length}, minmax(0, 1fr))` }}
+          >
+            {slices.map((slice) => {
+              const isSelected = hoveredCategory === slice.category;
+              return (
+                <button
+                  key={`icon-${slice.category}`}
+                  type="button"
+                  onClick={() =>
+                    setHoveredCategory(isSelected ? null : slice.category)
+                  }
+                  className={`flex flex-col items-center justify-center py-1 rounded-lg transition-colors ${
+                    isSelected ? 'bg-[#FFE500] border border-black' : 'text-black'
+                  }`}
+                  title={slice.category}
+                >
+                  {getCategoryIcon(slice.category)}
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : (
