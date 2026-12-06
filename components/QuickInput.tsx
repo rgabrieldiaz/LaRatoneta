@@ -492,9 +492,8 @@ export function QuickInput({
               </label>
               <div className="flex gap-1.5">
                 <input
-                  type="number"
-                  step={manualCurrency === 'USD' ? '0.01' : '1'}
-                  min="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={manualAmount}
                   onChange={(e) => setManualAmount(e.target.value)}
                   placeholder={manualCurrency === 'USD' ? '0.99' : '15000'}
