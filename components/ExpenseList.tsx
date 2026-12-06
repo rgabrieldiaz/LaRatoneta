@@ -31,7 +31,7 @@ const ALL_CATEGORIES: Category[] = [
 
 const ALL_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: 'EFECTIVO', label: '💵 Efectivo' },
-  { value: 'CUENTA', label: '⚡ En Cuenta (Débito/Billeteras/Ripio)' },
+  { value: 'CUENTA', label: '⚡ Al Contado (Débito / Transf. / Saldo)' },
   { value: 'CREDITO', label: '💳 Tarjeta de Crédito' },
   { value: 'SUBE', label: '🚌 SUBE' },
 ];
