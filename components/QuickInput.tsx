@@ -61,6 +61,7 @@ export function QuickInput({
   const [applyPromo, setApplyPromo] = useState(false);
   const [promoType, setPromoType] = useState<'PERCENT' | 'FIXED'>('PERCENT');
   const [promoPercentVal, setPromoPercentVal] = useState('50');
+  const [isCustomPercent, setIsCustomPercent] = useState(false);
   const [promoFixedAmount, setPromoFixedAmount] = useState('');
   const [promoCap, setPromoCap] = useState('10000');
 
@@ -544,16 +545,17 @@ export function QuickInput({
                   {/* Preset chips */}
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-xs font-black uppercase text-slate-700 mr-1">Promo:</span>
-                    {[20, 30, 40, 50].map((p) => (
+                    {[10, 20, 25, 30, 40, 50].map((p) => (
                       <button
                         key={p}
                         type="button"
                         onClick={() => {
                           setPromoType('PERCENT');
+                          setIsCustomPercent(false);
                           setPromoPercentVal(p.toString());
                         }}
                         className={`px-2.5 py-1 text-xs font-black rounded-md border-[1.5px] border-black shadow-[1px_1px_0px_#000] transition-colors ${
-                          promoType === 'PERCENT' && promoPercentVal === p.toString()
+                          promoType === 'PERCENT' && !isCustomPercent && promoPercentVal === p.toString()
                             ? 'bg-[#FFE500] text-black'
                             : 'bg-white text-slate-700 hover:bg-slate-100'
                         }`}
@@ -563,20 +565,26 @@ export function QuickInput({
                     ))}
                     <button
                       type="button"
-                      onClick={() => setPromoType('PERCENT')}
+                      onClick={() => {
+                        setPromoType('PERCENT');
+                        setIsCustomPercent(true);
+                      }}
                       className={`px-2 py-1 text-xs font-black rounded-md border-[1.5px] border-black shadow-[1px_1px_0px_#000] ${
-                        promoType === 'PERCENT' && ![20, 30, 40, 50].includes(Number(promoPercentVal))
+                        promoType === 'PERCENT' && isCustomPercent
                           ? 'bg-[#FFE500] text-black'
-                          : 'bg-white text-slate-700'
+                          : 'bg-white text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       % Otro
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPromoType('FIXED')}
+                      onClick={() => {
+                        setPromoType('FIXED');
+                        setIsCustomPercent(false);
+                      }}
                       className={`px-2.5 py-1 text-xs font-black rounded-md border-[1.5px] border-black shadow-[1px_1px_0px_#000] ${
-                        promoType === 'FIXED' ? 'bg-[#FFE500] text-black' : 'bg-white text-slate-700'
+                        promoType === 'FIXED' ? 'bg-[#FFE500] text-black' : 'bg-white text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       $ Monto fijo
@@ -595,10 +603,15 @@ export function QuickInput({
                             type="number"
                             min="1"
                             max="100"
+                            disabled={!isCustomPercent}
                             value={promoPercentVal}
                             onChange={(e) => setPromoPercentVal(e.target.value)}
                             placeholder="50"
-                            className="w-full h-9 px-2.5 pr-7 bg-white border-[2px] border-black rounded-lg text-xs font-black focus:outline-none"
+                            className={`w-full h-9 px-2.5 pr-7 border-[2px] rounded-lg text-xs font-black focus:outline-none ${
+                              isCustomPercent
+                                ? 'bg-white border-black text-black'
+                                : 'bg-slate-100 border-slate-300 text-slate-400 cursor-not-allowed'
+                            }`}
                           />
                           <span className="absolute right-2.5 top-2 text-xs font-black text-slate-400">%</span>
                         </div>
