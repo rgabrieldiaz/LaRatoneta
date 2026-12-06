@@ -753,7 +753,7 @@ export function QuickInput({
 
             <button
               type="submit"
-              className={`h-11 px-6 border-[2.5px] border-black rounded-lg shadow-[3px_3px_0px_#000] font-black uppercase text-sm flex items-center justify-center gap-1.5 transition-colors ${
+              className={`h-11 px-6 border-[2.5px] border-black rounded-lg shadow-[3px_3px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000] font-black uppercase text-sm flex items-center justify-center gap-1.5 transition-all ${
                 manualIsRefund
                   ? 'bg-[#10B981] text-white hover:bg-[#059669]'
                   : 'bg-[#22C55E] text-black hover:bg-[#1eb353]'

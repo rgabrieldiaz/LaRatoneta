@@ -73,6 +73,10 @@ body {
   box-shadow: 1px 1px 0px #000000;
 }
 
+button:active:not(:disabled) {
+  transform: translate(1.5px, 1.5px);
+}
+
 .brutal-badge {
   border: 2px solid #000000;
   box-shadow: 2px 2px 0px #000000;
