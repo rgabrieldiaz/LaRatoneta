@@ -224,11 +224,16 @@ export async function POST(request: Request) {
 
     // 4. Smart Anti-Duplicate Shield (same amount + same title within 5 minutes)
     const expensesCol = db.collection('users').doc(LEDGER_ID).collection('expenses');
-    const recentSnap = await expensesCol.where('date', '>=', yesterdayStr).get();
+    const pendingCol = db.collection('users').doc(LEDGER_ID).collection('pending_expenses');
+    const [recentSnap, pendingSnap] = await Promise.all([
+      expensesCol.where('date', '>=', yesterdayStr).get(),
+      pendingCol.where('date', '>=', yesterdayStr).get(),
+    ]);
+    const allRecentDocs = [...recentSnap.docs, ...pendingSnap.docs];
     const nowMs = Date.now();
     const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
-    const duplicateDoc = recentSnap.docs.find((docSnap) => {
+    const duplicateDoc = allRecentDocs.find((docSnap) => {
       const data = docSnap.data();
       const sameAmount =
         data.currency === 'ARS' &&
@@ -259,17 +264,21 @@ export async function POST(request: Request) {
       });
     }
 
-    // 5. Persist directly to Firestore (Option A)
-    await expensesCol.doc(newExpense.id).set(newExpense);
+    // 5. Persist to Pending Inbox so user can review/apply promos before confirming
+    const pendingExpense: Expense = {
+      ...newExpense,
+      isConfirmed: false,
+    };
+    await pendingCol.doc(pendingExpense.id).set(pendingExpense);
 
-    const formattedAmount = newExpense.amount.toLocaleString('es-AR');
-    const notification = `🧀 Anotado: ${newExpense.title} — $${formattedAmount} (${newExpense.category} • ${formatMethodLabel(newExpense.method)})`;
+    const formattedAmount = pendingExpense.amount.toLocaleString('es-AR');
+    const notification = `⏳ Pendiente: ${pendingExpense.title} — $${formattedAmount} (Confirmalo en La Ratoneta)`;
 
     return NextResponse.json({
       success: true,
       duplicate: false,
       notification,
-      expense: newExpense,
+      expense: pendingExpense,
     });
   } catch (error: any) {
     return NextResponse.json(
