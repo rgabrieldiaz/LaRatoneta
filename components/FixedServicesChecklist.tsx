@@ -178,20 +178,6 @@ export function FixedServicesChecklist({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            className="py-1 text-slate-700 hover:text-black font-black uppercase flex items-center gap-1.5 text-xs"
-          >
-            <span>{isOpen ? 'Ocultar' : 'Ver detalle'}</span>
-            <span
-              className={`inline-block text-xs text-black transition-transform duration-200 ${
-                isOpen ? 'rotate-0' : '-rotate-90'
-              }`}
-            >
-              ▼
-            </span>
-          </button>
         </div>
       </div>
 
@@ -203,6 +189,24 @@ export function FixedServicesChecklist({
           }`}
           style={{ width: `${totalCount > 0 ? (paidCount / totalCount) * 100 : 0}%` }}
         />
+      </div>
+
+      {/* Toggle aligned right below progress bar */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="py-1 text-slate-700 hover:text-black font-black uppercase flex items-center gap-1.5 text-xs"
+        >
+          <span>{isOpen ? 'Ocultar' : 'Ver'}</span>
+          <span
+            className={`inline-block text-xs text-black transition-transform duration-200 ${
+              isOpen ? 'rotate-0' : '-rotate-90'
+            }`}
+          >
+            ▼
+          </span>
+        </button>
       </div>
 
       {/* Collapsible Content */}

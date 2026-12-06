@@ -169,20 +169,22 @@ export function HeroStats({
       </div>
 
       {/* Mobile-only Triangle Toggle for Breakdown & Metrics */}
-      <button
-        type="button"
-        onClick={() => setShowMobileDetails((prev) => !prev)}
-        className="md:hidden w-full flex items-center justify-between py-1 text-xs font-black uppercase text-slate-700 hover:text-black"
-      >
-        <span>{showMobileDetails ? 'Ocultar detalle de medios y métricas' : 'Ver detalle de medios y métricas'}</span>
-        <span
-          className={`inline-block text-xs text-black transition-transform duration-200 ${
-            showMobileDetails ? 'rotate-0' : '-rotate-90'
-          }`}
+      <div className="md:hidden flex justify-end">
+        <button
+          type="button"
+          onClick={() => setShowMobileDetails((prev) => !prev)}
+          className="py-1 flex items-center gap-1.5 text-xs font-black uppercase text-slate-700 hover:text-black"
         >
-          ▼
-        </span>
-      </button>
+          <span>{showMobileDetails ? 'Ocultar' : 'Ver'}</span>
+          <span
+            className={`inline-block text-xs text-black transition-transform duration-200 ${
+              showMobileDetails ? 'rotate-0' : '-rotate-90'
+            }`}
+          >
+            ▼
+          </span>
+        </button>
+      </div>
 
       {/* Cash vs Account vs Credit Bar + Quick Metrics (collapsible on mobile) */}
       <div className={`${showMobileDetails ? 'space-y-5' : 'hidden md:block md:space-y-5'}`}>
