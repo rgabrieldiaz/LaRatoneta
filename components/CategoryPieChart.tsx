@@ -299,31 +299,44 @@ export function CategoryPieChart({
           </p>
         </div>
       ) : chartType === 'BAR' ? (
-        <div className="space-y-3 py-1">
-          {slices.map((slice) => {
-            const maxAmount = slices[0]?.amount || 1;
-            const barWidthPct = Math.max(4, Math.round((slice.amount / maxAmount) * 100));
-            return (
-              <div key={slice.category} className="space-y-1">
-                <div className="flex items-center justify-between text-xs sm:text-sm font-black">
-                  <span className="flex items-center gap-1.5 text-black truncate">
-                    {getCategoryIcon(slice.category)}
-                    <span>{slice.category}</span>
+        <div className="pt-4 pb-2 overflow-x-auto">
+          <div className="min-w-[320px] flex items-end justify-around gap-2 sm:gap-4 h-56 pt-6 px-2 border-b-[2.5px] border-black">
+            {slices.map((slice) => {
+              const maxAmount = slices[0]?.amount || 1;
+              const barHeightPct = Math.max(8, Math.round((slice.amount / maxAmount) * 100));
+              return (
+                <div
+                  key={slice.category}
+                  className="flex-1 max-w-[72px] h-full flex flex-col items-center justify-end group"
+                  title={`${slice.category}: ${formatCurrency(slice.amount)} (${slice.percentage.toFixed(1)}%)`}
+                >
+                  <span className="text-[10px] sm:text-xs font-black text-black mb-1 whitespace-nowrap">
+                    {slice.percentage.toFixed(0)}%
                   </span>
-                  <span className="text-black shrink-0 ml-2">
-                    {formatCurrency(slice.amount)}{' '}
-                    <span className="text-slate-500 font-bold text-xs">({slice.percentage.toFixed(1)}%)</span>
-                  </span>
-                </div>
-                <div className="w-full h-5 bg-[#F8F8F8] border-[2px] border-black rounded-lg overflow-hidden shadow-[2px_2px_0px_#000]">
                   <div
-                    className="h-full border-r-[2px] border-black transition-all duration-500"
-                    style={{ width: `${barWidthPct}%`, backgroundColor: slice.color }}
+                    className="w-full max-w-[44px] border-[2px] border-b-0 border-black rounded-t-lg shadow-[2px_-1px_0px_#000] transition-all duration-500 group-hover:opacity-90"
+                    style={{ height: `${barHeightPct}%`, backgroundColor: slice.color }}
                   />
                 </div>
+              );
+            })}
+          </div>
+          <div className="min-w-[320px] flex items-start justify-around gap-2 sm:gap-4 px-2 pt-2">
+            {slices.map((slice) => (
+              <div
+                key={`label-${slice.category}`}
+                className="flex-1 max-w-[72px] flex flex-col items-center text-center gap-0.5"
+              >
+                <span className="text-black">{getCategoryIcon(slice.category)}</span>
+                <span className="text-[10px] font-black text-slate-700 leading-tight line-clamp-2">
+                  {slice.category}
+                </span>
+                <span className="text-[10px] font-bold text-slate-500">
+                  {formatCurrency(slice.amount)}
+                </span>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
