@@ -26,9 +26,8 @@ const MANUAL_CATEGORIES: Category[] = [
 
 const MANUAL_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: 'EFECTIVO', label: '💵 Efectivo' },
-  { value: 'CUENTA', label: '⚡ Al Contado (Débito / Transf. / Saldo)' },
+  { value: 'CUENTA', label: '📱 Digital / Cuenta (Débito, Transf., Saldo)' },
   { value: 'CREDITO', label: '💳 Tarjeta de Crédito' },
-  { value: 'SUBE', label: '🚌 Recarga SUBE' },
 ];
 
 export function QuickInput({
