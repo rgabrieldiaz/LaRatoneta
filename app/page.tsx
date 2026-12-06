@@ -80,8 +80,11 @@ export default function Home() {
   const [lastDeleted, setLastDeleted] = useState<{ expense: Expense; secondsLeft: number } | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Month navigation state
-  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('2026-11');
+  // Month navigation state (defaults to current Argentina month YYYY-MM)
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>(() => {
+    const nowAR = new Date(Date.now() - 3 * 60 * 60 * 1000);
+    return nowAR.toISOString().slice(0, 7);
+  });
 
   // Authorization check (Gretel as primary owner + Gabo as developer/admin)
   const isAuthorized = Boolean(
