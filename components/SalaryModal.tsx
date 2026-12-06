@@ -106,8 +106,11 @@ export function SalaryModal({
     }
     setIsSaving(true);
     try {
+      const isInheritedFromPastMonth =
+        editingEntry.repeatsMonthly && editingEntry.effectiveMonth < activeMonth;
+
       await onSaveIncome({
-        id: editingEntry.id,
+        ...(isInheritedFromPastMonth ? {} : { id: editingEntry.id }),
         type: editingEntry.type,
         label: editingEntry.label.trim() || defaultLabelForType(editingEntry.type),
         amount: editingEntry.amount,
