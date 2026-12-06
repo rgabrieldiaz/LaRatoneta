@@ -697,13 +697,26 @@ export function QuickInput({
 
             <div>
               <label className="block text-xs font-black uppercase text-slate-700 mb-1">
-                {manualMethod === 'CREDITO' && !manualIsRefund ? 'Plan de Cuotas' : 'Fecha'}
+                {manualMethod === 'CREDITO' && !manualIsRefund && manualInstallments > 1 ? 'Primer vencimiento' : 'Fecha'}
               </label>
-              {manualMethod === 'CREDITO' && !manualIsRefund ? (
+              <input
+                type="date"
+                value={manualDate}
+                onChange={(e) => setManualDate(e.target.value)}
+                className="w-full h-11 px-3 bg-[#F8F8F8] border-[2px] border-black rounded-lg text-sm font-bold focus:outline-none focus:bg-white"
+                required
+              />
+            </div>
+          </div>
+
+          {manualMethod === 'CREDITO' && !manualIsRefund && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-purple-50 border-[2px] border-purple-400 rounded-xl p-2.5 text-xs font-black text-purple-900">
+              <div className="flex items-center gap-2">
+                <span className="uppercase text-[11px] font-black text-purple-800 shrink-0">💳 Plan de Cuotas:</span>
                 <select
                   value={manualInstallments}
                   onChange={(e) => setManualInstallments(parseInt(e.target.value, 10))}
-                  className="w-full h-11 px-2.5 bg-[#FFE500]/20 border-[2px] border-black rounded-lg text-xs sm:text-sm font-black focus:outline-none focus:bg-white"
+                  className="h-9 px-2.5 bg-white border-[2px] border-black rounded-lg text-xs font-black focus:outline-none"
                 >
                   <option value={1}>1 pago (total este mes)</option>
                   <option value={2}>2 cuotas fijas</option>
@@ -714,36 +727,16 @@ export function QuickInput({
                   <option value={18}>18 cuotas fijas</option>
                   <option value={24}>24 cuotas fijas</option>
                 </select>
-              ) : (
-                <input
-                  type="date"
-                  value={manualDate}
-                  onChange={(e) => setManualDate(e.target.value)}
-                  className="w-full h-11 px-3 bg-[#F8F8F8] border-[2px] border-black rounded-lg text-sm font-bold focus:outline-none focus:bg-white"
-                  required
-                />
-              )}
-            </div>
-          </div>
-
-          {manualMethod === 'CREDITO' && !manualIsRefund && manualInstallments > 1 && (
-            <div className="flex items-center justify-between bg-purple-50 border border-purple-300 rounded-lg p-2.5 text-xs font-black text-purple-900">
-              <span>
-                💳 {manualInstallments} cuotas de ~${Math.round(
-                  (manualCurrency === 'USD'
-                    ? (parseFloat(manualAmount) || 0) * mepRate
-                    : parseFloat(manualAmount) || 0) / manualInstallments
-                ).toLocaleString('es-AR')}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <span className="font-normal text-slate-600">Primer vencimiento:</span>
-                <input
-                  type="date"
-                  value={manualDate}
-                  onChange={(e) => setManualDate(e.target.value)}
-                  className="px-2 py-0.5 bg-white border border-black rounded text-xs font-mono font-bold"
-                />
               </div>
+              {manualInstallments > 1 && (
+                <span>
+                  {manualInstallments} cuotas de ~${Math.round(
+                    (liveNetManual || (manualCurrency === 'USD'
+                      ? (parseFloat(manualAmount) || 0) * mepRate
+                      : parseFloat(manualAmount) || 0)) / manualInstallments
+                  ).toLocaleString('es-AR')} / mes
+                </span>
+              )}
             </div>
           )}
 
