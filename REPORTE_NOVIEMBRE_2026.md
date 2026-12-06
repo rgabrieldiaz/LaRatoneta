@@ -140,12 +140,18 @@ Estos gastos aparecen al final del Keep y **todavía no tienen confirmación ban
 
 Estos son los puntos que **todavía no pudimos confirmar** con capturas:
 
-### A. Resúmenes de Tarjeta y Bancos que faltan
-1. **Banco Galicia (Transferencias `18/11` al `30/11` ya relevadas):**
-   - Quedan **sólo 2 puntos puntuales** para chequear entre ustedes:
-     - **`$19.200` (`16/11` a Ricardo Gabriel Diaz):** En Keep figuraba como *Empanadas 19200 qr*, pero si fue efectivo que le diste a Gretel para que te transfiera, **no es gasto** (a confirmar).
-     - **`$10.650` (`13/11` a Ayrton Adrian Torres):** Figura como transferencia interna laboral (ya excluida).
-   - *Pendientes menores de ubicar en cuenta:* `Pastas $36.500`, `Fiambrería $7.610`, `Suplemento dietario $10.850`, `Uber $5.100`, `Dentista $1.000`, `Carnicería $14.963`, `Crédito celular $13.000`.
+### A. Estado Final de Cierre (Noviembre 2026)
+1. **Todo conciliado y sincronizado en la app (`reconciled_nov2026_v7`):**
+   - **`Uber $5.100`**: Eliminado (confirmado que los 2 viajes reales fueron **DiDi `$4.500` y `$10.200`** el `09/11`).
+   - **`Pastas $36.500`**: Confirmado con **Débito Banco Nación** (`15/11`).
+   - **`Empanadas $19.200` (`16/11`)** y **`Crédito celular $13.000` (`30/11`)**: Confirmados como gastos reales de Gretel.
+   - **`Big Pons Corrientes` (`21/11`)**: Bruto `$29.000` menos reintegro `$5.800` = **`$23.200` netos**.
+   - **`$10.650` (`13/11` a Ayrton Adrian Torres)**: Excluido (transferencia interna laboral).
+2. **Únicos 4 gastos menores de cuenta/débito sin captura exacta** *(ya cargados en la app con su fecha estimada)*:
+   - `Fiambrería $7.610` (`débito`, ~27/11)
+   - `Suplemento dietario $10.850` (`transf`, ~11/11)
+   - `Dentista $1.000` (`transf`, ~22/11)
+   - `Carnicería $14.963` (`transf`, ~27/11)
 
 ### B. Confirmaciones y Criterio Final
 1. **`Día 22100 NFC` (Confirmado Duplicado):**
