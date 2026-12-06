@@ -26,7 +26,7 @@ import {
 } from 'firebase/firestore';
 import { CategoryBudgets, Expense, FixedService, MerchantRule, MerchantRulesMap, SalaryConfig } from './types';
 import { INITIAL_EXPENSES } from './initialData';
-import { PERSONAL_PAY_RECONCILED_EXPENSES, NOVEMBER_RECONCILED_EXPENSES } from './reconciliationData';
+import { PERSONAL_PAY_RECONCILED_EXPENSES, NOVEMBER_RECONCILED_EXPENSES, DUPLICATE_IDS_TO_DELETE_NOV2026 } from './reconciliationData';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -417,11 +417,14 @@ export async function saveFixedServicesToFirestore(
 export async function syncPersonalPayReconciliation(userId: string): Promise<void> {
   if (!db) return;
   try {
-    const flagDocRef = doc(db, 'users', userId, 'settings', 'reconciled_nov2026_v4');
+    const flagDocRef = doc(db, 'users', userId, 'settings', 'reconciled_nov2026_v5');
     const flagSnap = await getDoc(flagDocRef);
     if (flagSnap.exists()) return;
 
     await bulkImportToFirestore(userId, NOVEMBER_RECONCILED_EXPENSES);
+    for (const dupId of DUPLICATE_IDS_TO_DELETE_NOV2026) {
+      await deleteDoc(doc(db, 'users', userId, 'expenses', dupId));
+    }
     await setDoc(flagDocRef, { appliedAt: new Date().toISOString() });
   } catch (err) {
     console.error('Error syncing November reconciliation to Firestore:', err);
