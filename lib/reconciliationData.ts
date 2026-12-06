@@ -1019,6 +1019,18 @@ export const NOVEMBER_RECONCILED_EXPENSES: Expense[] = [
     source: 'KEEP_BATCH',
     note: 'Transferencia',
   },
+  {
+    id: '23',
+    title: 'Pastas',
+    amount: 36500,
+    currency: 'ARS',
+    category: 'Frescos & Panadería',
+    method: 'CUENTA',
+    date: '2026-11-15',
+    isConfirmed: true,
+    source: 'KEEP_BATCH',
+    note: 'Débito Banco Nación',
+  },
 ];
 
-export const DUPLICATE_IDS_TO_DELETE_NOV2026: string[] = ['60'];
+export const DUPLICATE_IDS_TO_DELETE_NOV2026: string[] = ['60', '27'];
