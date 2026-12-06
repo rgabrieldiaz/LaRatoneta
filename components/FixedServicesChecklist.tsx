@@ -181,10 +181,16 @@ export function FixedServicesChecklist({
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="p-1.5 rounded hover:bg-[#FFE500] border border-black text-black font-black flex items-center gap-1 text-xs shadow-[1.5px_1.5px_0px_#000]"
+            className="py-1 text-slate-700 hover:text-black font-black uppercase flex items-center gap-1.5 text-xs"
           >
             <span>{isOpen ? 'Ocultar' : 'Ver detalle'}</span>
-            {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            <span
+              className={`inline-block text-xs text-black transition-transform duration-200 ${
+                isOpen ? 'rotate-0' : '-rotate-90'
+              }`}
+            >
+              ▼
+            </span>
           </button>
         </div>
       </div>

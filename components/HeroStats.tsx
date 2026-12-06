@@ -168,19 +168,19 @@ export function HeroStats({
         </div>
       </div>
 
-      {/* Mobile-only Cheese Slice Toggle for Breakdown & Metrics */}
+      {/* Mobile-only Triangle Toggle for Breakdown & Metrics */}
       <button
         type="button"
         onClick={() => setShowMobileDetails((prev) => !prev)}
-        className="md:hidden w-full flex items-center justify-between px-3.5 py-2 bg-[#F8F8F8] border-[2px] border-black rounded-xl text-xs font-black uppercase shadow-[2px_2px_0px_#000]"
+        className="md:hidden w-full flex items-center justify-between py-1 text-xs font-black uppercase text-slate-700 hover:text-black"
       >
         <span>{showMobileDetails ? 'Ocultar detalle de medios y métricas' : 'Ver detalle de medios y métricas'}</span>
         <span
-          className={`inline-block text-base transition-transform duration-200 ${
+          className={`inline-block text-xs text-black transition-transform duration-200 ${
             showMobileDetails ? 'rotate-0' : '-rotate-90'
           }`}
         >
-          🧀
+          ▼
         </span>
       </button>
 
