@@ -222,16 +222,31 @@ export async function POST(request: Request) {
       };
     }
 
-    // 4. 24-hour Anti-Duplicate Shield
+    // 4. Smart Anti-Duplicate Shield (same amount + same title within 5 minutes)
     const expensesCol = db.collection('users').doc(LEDGER_ID).collection('expenses');
     const recentSnap = await expensesCol.where('date', '>=', yesterdayStr).get();
+    const nowMs = Date.now();
+    const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
     const duplicateDoc = recentSnap.docs.find((docSnap) => {
       const data = docSnap.data();
-      return (
+      const sameAmount =
         data.currency === 'ARS' &&
-        Math.abs(Number(data.amount) - newExpense!.amount) < 1
-      );
+        Math.abs(Number(data.amount) - newExpense!.amount) < 1;
+      if (!sameAmount) return false;
+
+      const sameTitle =
+        String(data.title || '').toLowerCase().trim() ===
+        newExpense!.title.toLowerCase().trim();
+      if (!sameTitle) return false;
+
+      // Check timestamp embedded in webhook IDs (e.g. applepay-1796..., siri-1796...)
+      const idMatch = String(docSnap.id).match(/-(\d{13})$/);
+      if (idMatch) {
+        const createdMs = Number(idMatch[1]);
+        return nowMs - createdMs < FIVE_MINUTES_MS;
+      }
+      return false;
     });
 
     if (duplicateDoc) {
