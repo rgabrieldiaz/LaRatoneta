@@ -22,6 +22,8 @@ import {
 
 interface FixedServicesChecklistProps {
   expenses: Expense[];
+  allExpenses?: Expense[];
+  selectedMonthKey?: string;
   monthLabel: string;
   fixedServices: FixedService[];
   onSaveServices?: (services: FixedService[]) => void;
@@ -30,6 +32,8 @@ interface FixedServicesChecklistProps {
 
 export function FixedServicesChecklist({
   expenses,
+  allExpenses = [],
+  selectedMonthKey,
   monthLabel,
   fixedServices,
   onSaveServices,
@@ -46,22 +50,68 @@ export function FixedServicesChecklist({
     setEditingServices(fixedServices);
   }, [fixedServices]);
 
-  // Match each active service with expenses of the current month
+  // Match each active service with expenses of the current month & previous month
   const serviceStatuses = useMemo(() => {
     const activeList = fixedServices.filter((s) => s.active);
-    return activeList.map((service) => {
+
+    // Compute previous month key (YYYY-MM)
+    let prevMonthKey = '';
+    if (selectedMonthKey && selectedMonthKey !== 'ALL' && /^\d{4}-\d{2}$/.test(selectedMonthKey)) {
+      const [y, m] = selectedMonthKey.split('-').map(Number);
+      const prevDate = new Date(y, m - 2, 1);
+      prevMonthKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    const prevMonthExpenses = prevMonthKey
+      ? allExpenses.filter((e) => e.date.startsWith(prevMonthKey))
+      : [];
+
+    const nowAR = new Date(Date.now() - 3 * 60 * 60 * 1000);
+    const currentDay = nowAR.getUTCDate();
+
+    const mapped = activeList.map((service) => {
       const match = expenses.find((e) => {
         const text = `${e.title} ${e.note || ''}`.toLowerCase();
         return service.keywords.some((k) => text.includes(k.toLowerCase()));
       });
 
+      const prevMatch = prevMonthExpenses.find((e) => {
+        const text = `${e.title} ${e.note || ''}`.toLowerCase();
+        return service.keywords.some((k) => text.includes(k.toLowerCase()));
+      });
+
+      let dueStatus: { label: string; urgent: boolean } | null = null;
+      if (!match && service.dueDay1) {
+        const d1 = service.dueDay1;
+        const d2 = service.dueDay2;
+        if (currentDay === d1 || (d2 && currentDay === d2)) {
+          dueStatus = { label: '⚠️ Vence hoy', urgent: true };
+        } else if (currentDay < d1) {
+          dueStatus = { label: `📅 Vence el ${d1}`, urgent: d1 - currentDay <= 3 };
+        } else if (d2 && currentDay < d2) {
+          dueStatus = { label: `⚠️ 2º vto. el ${d2}`, urgent: true };
+        } else {
+          dueStatus = { label: `🚨 Vencido (día ${d2 || d1})`, urgent: true };
+        }
+      }
+
       return {
         service,
         isPaid: Boolean(match),
         paidExpense: match,
+        prevAmount: prevMatch ? Math.abs(prevMatch.amount) : null,
+        dueStatus,
       };
     });
-  }, [fixedServices, expenses]);
+
+    // Sort: unpaid with due date first (closest dueDay1), then unpaid without due date, then paid
+    return mapped.sort((a, b) => {
+      if (a.isPaid !== b.isPaid) return a.isPaid ? 1 : -1;
+      const aDue = a.service.dueDay1 ?? 99;
+      const bDue = b.service.dueDay1 ?? 99;
+      return aDue - bDue;
+    });
+  }, [fixedServices, expenses, allExpenses, selectedMonthKey]);
 
   const paidCount = serviceStatuses.filter((s) => s.isPaid).length;
   const totalCount = serviceStatuses.length;
@@ -212,11 +262,18 @@ export function FixedServicesChecklist({
       {/* Collapsible Content */}
       {isOpen && (
         <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {serviceStatuses.map(({ service, isPaid, paidExpense }) => (
+          {serviceStatuses.map(({ service, isPaid, paidExpense, prevAmount, dueStatus }) => (
             <div
               key={service.id}
+              onClick={() => {
+                if (!isPaid && onSelectServiceToPay) {
+                  onSelectServiceToPay(service);
+                }
+              }}
               className={`p-3 rounded-xl border-[2px] border-black shadow-[2px_2px_0px_#000] flex items-center justify-between gap-2.5 transition-all ${
-                isPaid ? 'bg-emerald-50/70 border-emerald-950' : 'bg-slate-50'
+                isPaid
+                  ? 'bg-emerald-50/70 border-emerald-950'
+                  : 'bg-slate-50 cursor-pointer hover:bg-[#FFFDF0]'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -232,9 +289,20 @@ export function FixedServicesChecklist({
                       ${paidExpense.amount.toLocaleString('es-AR')} • {paidExpense.date}
                     </span>
                   ) : (
-                    <span className="text-[11px] font-bold text-amber-700 block">
-                      ⏳ Sin registrar
-                    </span>
+                    <div className="space-y-0.5">
+                      <span
+                        className={`text-[11px] font-bold block ${
+                          dueStatus?.urgent ? 'text-red-600' : 'text-amber-700'
+                        }`}
+                      >
+                        {dueStatus ? dueStatus.label : '⏳ Sin registrar'}
+                      </span>
+                      {prevAmount !== null && (
+                        <span className="text-[10px] font-bold text-slate-500 block">
+                          Mes ant.: ${prevAmount.toLocaleString('es-AR')}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
@@ -288,20 +356,70 @@ export function FixedServicesChecklist({
                 <div
                   key={service.id}
                   onClick={() => handleToggleActive(service.id)}
-                  className={`p-3 rounded-lg border-[2px] border-black flex items-center justify-between cursor-pointer transition-colors ${
+                  className={`p-3 rounded-lg border-[2px] border-black flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors ${
                     service.active ? 'bg-[#FFE500]/20' : 'bg-slate-100 opacity-60'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    {getServiceIcon(service.name)}
-                    <span className="font-black text-sm text-black">{service.name}</span>
+                  <div className="flex items-center justify-between gap-2.5 flex-1">
+                    <div className="flex items-center gap-2.5">
+                      {getServiceIcon(service.name)}
+                      <span className="font-black text-sm text-black">{service.name}</span>
+                    </div>
+                    <div
+                      className={`w-5 h-5 rounded border border-black flex items-center justify-center font-bold text-xs shrink-0 sm:hidden ${
+                        service.active ? 'bg-[#22C55E] text-white' : 'bg-white'
+                      }`}
+                    >
+                      {service.active && '✓'}
+                    </div>
                   </div>
+
                   <div
-                    className={`w-5 h-5 rounded border border-black flex items-center justify-center font-bold text-xs ${
-                      service.active ? 'bg-[#22C55E] text-white' : 'bg-white'
-                    }`}
+                    className="flex items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    {service.active && '✓'}
+                    <label className="text-[10px] font-black uppercase text-slate-600 flex items-center gap-1">
+                      <span>1º vto:</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="31"
+                        placeholder="Día"
+                        value={service.dueDay1 || ''}
+                        onChange={(e) => {
+                          const val = e.target.value ? Math.min(31, Math.max(1, parseInt(e.target.value, 10))) : undefined;
+                          setEditingServices((prev) =>
+                            prev.map((s) => (s.id === service.id ? { ...s, dueDay1: val } : s))
+                          );
+                        }}
+                        className="w-12 h-7 px-1.5 bg-white border border-black rounded text-xs font-bold text-center"
+                      />
+                    </label>
+                    <label className="text-[10px] font-black uppercase text-slate-600 flex items-center gap-1">
+                      <span>2º vto:</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="31"
+                        placeholder="Día"
+                        value={service.dueDay2 || ''}
+                        onChange={(e) => {
+                          const val = e.target.value ? Math.min(31, Math.max(1, parseInt(e.target.value, 10))) : undefined;
+                          setEditingServices((prev) =>
+                            prev.map((s) => (s.id === service.id ? { ...s, dueDay2: val } : s))
+                          );
+                        }}
+                        className="w-12 h-7 px-1.5 bg-white border border-black rounded text-xs font-bold text-center"
+                      />
+                    </label>
+                    <div
+                      onClick={() => handleToggleActive(service.id)}
+                      className={`hidden sm:flex w-5 h-5 rounded border border-black items-center justify-center font-bold text-xs shrink-0 ${
+                        service.active ? 'bg-[#22C55E] text-white' : 'bg-white'
+                      }`}
+                    >
+                      {service.active && '✓'}
+                    </div>
                   </div>
                 </div>
               ))}

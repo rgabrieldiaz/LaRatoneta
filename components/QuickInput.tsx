@@ -12,6 +12,12 @@ interface QuickInputProps {
   onOpenBatchModal: () => void;
   onOpenReconciliation?: () => void;
   merchantRules?: MerchantRulesMap;
+  prefillData?: {
+    title: string;
+    category: Category;
+    method: PaymentMethod;
+    key: number;
+  } | null;
 }
 
 const MANUAL_CATEGORIES: Category[] = [
@@ -35,6 +41,7 @@ export function QuickInput({
   onOpenBatchModal,
   onOpenReconciliation,
   merchantRules,
+  prefillData,
 }: QuickInputProps) {
   const [mode, setMode] = useState<'QUICK' | 'MANUAL'>('QUICK');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -88,6 +95,15 @@ export function QuickInput({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!prefillData) return;
+    setMode('MANUAL');
+    setMobileOpen(true);
+    setManualTitle(prefillData.title);
+    setManualCategory(prefillData.category);
+    setManualMethod(prefillData.method);
+  }, [prefillData]);
 
   useEffect(() => {
     if (!voiceHint) return;

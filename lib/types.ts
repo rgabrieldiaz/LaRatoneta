@@ -46,6 +46,8 @@ export interface FixedService {
   defaultMethod?: PaymentMethod;
   keywords: string[];
   active: boolean;
+  dueDay1?: number;
+  dueDay2?: number;
 }
 
 export interface FixedServicesConfig {

@@ -85,6 +85,12 @@ export default function Home() {
     const nowAR = new Date(Date.now() - 3 * 60 * 60 * 1000);
     return nowAR.toISOString().slice(0, 7);
   });
+  const [prefillService, setPrefillService] = useState<{
+    title: string;
+    category: any;
+    method: any;
+    key: number;
+  } | null>(null);
 
   // Authorization check (Gretel as primary owner + Gabo as developer/admin)
   const isAuthorized = Boolean(
@@ -582,6 +588,7 @@ export default function Home() {
           onOpenBatchModal={() => setIsBatchModalOpen(true)}
           onOpenReconciliation={() => setIsReconciliationOpen(true)}
           merchantRules={merchantRules}
+          prefillData={prefillService}
         />
 
         {/* Hero Card with Totals, Cash vs Account vs Credit & Income Meter */}
@@ -595,10 +602,18 @@ export default function Home() {
         {/* Monthly Fixed Services (Utilities & Bills) Checklist */}
         <FixedServicesChecklist
           expenses={monthlyExpenses}
+          allExpenses={expenses}
+          selectedMonthKey={selectedMonthKey}
           monthLabel={selectedMonthLabel}
           fixedServices={fixedServices}
           onSaveServices={handleSaveFixedServices}
           onSelectServiceToPay={(service) => {
+            setPrefillService({
+              title: service.name,
+              category: service.category,
+              method: service.defaultMethod || 'CUENTA',
+              key: Date.now(),
+            });
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         />
