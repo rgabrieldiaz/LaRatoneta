@@ -47,6 +47,7 @@ export function QuickInput({
   const recognitionRef = useRef<any>(null);
   const voiceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const quickInputRef = useRef<HTMLInputElement | null>(null);
+  const toolsMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Manual mode states
   const [manualTitle, setManualTitle] = useState('');
@@ -99,6 +100,21 @@ export function QuickInput({
     const t = setTimeout(() => setSavedToast(null), 2800);
     return () => clearTimeout(t);
   }, [savedToast]);
+
+  useEffect(() => {
+    if (!showToolsMenu) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target as Node)) {
+        setShowToolsMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [showToolsMenu]);
 
   const handleQuickSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -392,7 +408,7 @@ export function QuickInput({
           </div>
         </div>
 
-        <div className="relative">
+        <div className="relative" ref={toolsMenuRef}>
           <button
             type="button"
             onClick={() => setShowToolsMenu((prev) => !prev)}
@@ -665,7 +681,7 @@ export function QuickInput({
                         <label className="block text-[11px] font-black uppercase text-slate-700 mb-0.5">
                           % Porcentaje de reintegro
                         </label>
-                        <div className="relative">
+                        <div className="relative" ref={toolsMenuRef}>
                           <input
                             type="number"
                             min="1"

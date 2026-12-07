@@ -627,6 +627,7 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
                     </label>
                     <input
                       type="number"
+                      step="any"
                       min="0"
                       value={editingExpense.grossAmount || ''}
                       onChange={(e) =>
@@ -645,6 +646,7 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
                     </label>
                     <input
                       type="number"
+                      step="any"
                       min="0"
                       value={editingExpense.discountAmount || ''}
                       onChange={(e) =>

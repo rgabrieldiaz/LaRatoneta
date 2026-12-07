@@ -172,6 +172,17 @@ export function HeroStats({
             style={{ width: `${Math.min(salaryPct, 100)}%` }}
           />
         </div>
+        {!isOverBudget && remainingARS > 0 && (() => {
+          const nowAR = new Date(Date.now() - 3 * 60 * 60 * 1000);
+          const daysInMonth = new Date(nowAR.getUTCFullYear(), nowAR.getUTCMonth() + 1, 0).getDate();
+          const remainingDays = Math.max(1, daysInMonth - nowAR.getUTCDate() + 1);
+          const dailyBudget = Math.round(remainingARS / remainingDays);
+          return (
+            <p className="text-[11px] font-bold text-slate-700 text-right">
+              💡 Podés gastar ~<strong>{formatARS(dailyBudget)}/día</strong> en los próximos {remainingDays} días
+            </p>
+          );
+        })()}
       </div>
 
       {/* Triangle Toggle for Breakdown & Metrics (collapsed on mobile, open on desktop) */}
