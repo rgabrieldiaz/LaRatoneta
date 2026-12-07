@@ -244,7 +244,7 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
           { label: '💸 Reintegros', val: 'REFUNDS' },
           { label: '💳 En Cuotas', val: 'INSTALLMENTS' },
           { label: '💵 Efectivo', val: 'EFECTIVO' },
-          { label: '⚡ En Cuenta', val: 'CUENTA' },
+          { label: '📱 Digital', val: 'CUENTA' },
           { label: '💳 Crédito', val: 'CREDITO' },
           { label: '🛒 Supermercados', val: 'Supermercados' },
           { label: '🥩 Frescos & Panadería', val: 'Frescos & Panadería' },
