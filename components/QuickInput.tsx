@@ -38,6 +38,8 @@ export function QuickInput({
 }: QuickInputProps) {
   const [mode, setMode] = useState<'QUICK' | 'MANUAL'>('QUICK');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showToolsMenu, setShowToolsMenu] = useState(false);
+  const [savedToast, setSavedToast] = useState<string | null>(null);
   const [inputVal, setInputVal] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [voiceHint, setVoiceHint] = useState<string | null>(null);
@@ -92,6 +94,12 @@ export function QuickInput({
     return () => clearTimeout(t);
   }, [voiceHint]);
 
+  useEffect(() => {
+    if (!savedToast) return;
+    const t = setTimeout(() => setSavedToast(null), 2800);
+    return () => clearTimeout(t);
+  }, [savedToast]);
+
   const handleQuickSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!inputVal.trim()) return;
@@ -100,8 +108,10 @@ export function QuickInput({
     if (parsedList.length > 0) {
       if (parsedList.length === 1) {
         onAddExpense(parsedList[0]);
+        setSavedToast(`✅ Anotado: ${parsedList[0].title} ($${Math.abs(parsedList[0].amount).toLocaleString('es-AR')})`);
       } else {
         onAddExpense(parsedList);
+        setSavedToast(`✅ Anotados ${parsedList.length} gastos`);
       }
       setInputVal('');
     } else {
@@ -186,6 +196,9 @@ export function QuickInput({
       onAddExpense(newExpense);
     }
 
+    setSavedToast(
+      `✅ ${manualIsRefund ? 'Reintegro guardado' : 'Anotado'}: ${newExpense.title} ($${Math.abs(newExpense.amount).toLocaleString('es-AR')})`
+    );
     setManualTitle('');
     setManualAmount('');
     setManualCurrency('ARS');
@@ -379,29 +392,53 @@ export function QuickInput({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          {onOpenReconciliation && (
-            <button
-              type="button"
-              onClick={onOpenReconciliation}
-              className="text-xs font-black underline hover:text-[#22C55E] flex items-center gap-1 text-slate-700"
-              title="Conciliar consumos contra un resumen de tarjeta o cuenta"
-            >
-              <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Conciliar</span>
-            </button>
-          )}
-
+        <div className="relative">
           <button
             type="button"
-            onClick={onOpenBatchModal}
-            className="text-xs font-black underline hover:text-[#FF5376] flex items-center gap-1"
+            onClick={() => setShowToolsMenu((prev) => !prev)}
+            className="px-2.5 py-1 bg-white border-[2px] border-black rounded-lg text-xs font-black text-slate-700 hover:bg-[#FFE500] hover:text-black shadow-[2px_2px_0px_#000] flex items-center gap-1"
+            title="Herramientas: Conciliar o Carga masiva"
           >
-            <ClipboardList className="w-3.5 h-3.5" />
-            <span>Carga masiva</span>
+            <span>Más</span>
+            <span className="text-[10px]">▼</span>
           </button>
+
+          {showToolsMenu && (
+            <div className="absolute right-0 mt-1.5 w-44 bg-white border-[2.5px] border-black rounded-xl shadow-[4px_4px_0px_#000] z-30 overflow-hidden">
+              {onOpenReconciliation && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowToolsMenu(false);
+                    onOpenReconciliation();
+                  }}
+                  className="w-full px-3 py-2.5 text-left text-xs font-black text-slate-800 hover:bg-[#FFF9D2] flex items-center gap-2 border-b border-slate-200"
+                >
+                  <CheckCheck className="w-4 h-4 text-emerald-600" />
+                  <span>Conciliar resumen</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowToolsMenu(false);
+                  onOpenBatchModal();
+                }}
+                className="w-full px-3 py-2.5 text-left text-xs font-black text-slate-800 hover:bg-[#FFF9D2] flex items-center gap-2"
+              >
+                <ClipboardList className="w-4 h-4 text-black" />
+                <span>Carga masiva</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
+
+      {savedToast && (
+        <div className="px-3 py-2 bg-[#22C55E] border-[2px] border-black rounded-lg text-xs font-black text-black shadow-[2px_2px_0px_#000]">
+          {savedToast}
+        </div>
+      )}
 
       <div className={mobileOpen ? 'block' : 'hidden md:block'}>
       {mode === 'QUICK' ? (

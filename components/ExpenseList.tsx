@@ -146,7 +146,7 @@ export function ExpenseList({ expenses, onDeleteExpense, onUpdateExpense }: Expe
       case 'TRANSFERENCIA':
         return (
           <span className="px-2 py-0.5 bg-[#22C55E] text-black border-[1.5px] border-black text-xs font-black rounded uppercase shadow-[1px_1px_0px_#000]">
-            ⚡ EN CUENTA
+            📱 DIGITAL
           </span>
         );
       case 'CREDITO':
