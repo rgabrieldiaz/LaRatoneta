@@ -52,7 +52,14 @@ export function QuickInput({
   const [manualCurrency, setManualCurrency] = useState<'ARS' | 'USD'>('ARS');
   const [manualCategory, setManualCategory] = useState<Category>('Supermercados');
   const [manualMethod, setManualMethod] = useState<PaymentMethod>('CUENTA');
-  const [manualDate, setManualDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [manualDate, setManualDate] = useState(() => {
+    const offsetHours =
+      typeof window !== 'undefined'
+        ? Number(localStorage.getItem('laratoneta_gmt_offset') ?? -3)
+        : -3;
+    const localMs = Date.now() + offsetHours * 60 * 60 * 1000;
+    return new Date(localMs).toISOString().split('T')[0];
+  });
   const [manualNote, setManualNote] = useState('');
   const [manualIsRefund, setManualIsRefund] = useState(false);
   const [manualInstallments, setManualInstallments] = useState(1);

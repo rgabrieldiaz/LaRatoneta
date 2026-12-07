@@ -11,6 +11,12 @@ interface WebhookSettingsModalProps {
 export function WebhookSettingsModal({ isOpen, onClose }: WebhookSettingsModalProps) {
   const [activeTab, setActiveTab] = useState<'APPLE_PAY' | 'SIRI'>('APPLE_PAY');
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [gmtOffset, setGmtOffset] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('laratoneta_gmt_offset') ?? '-3';
+    }
+    return '-3';
+  });
   const [serverStatus, setServerStatus] = useState<{
     configured: boolean;
     firestoreAdmin: boolean;
@@ -101,6 +107,31 @@ export function WebhookSettingsModal({ isOpen, onClose }: WebhookSettingsModalPr
               </div>
             </div>
           )}
+
+          {/* Timezone / GMT Selector */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-black uppercase text-slate-700">
+              Zona Horaria (para fechas automáticas):
+            </label>
+            <select
+              value={gmtOffset}
+              onChange={(e) => {
+                const val = e.target.value;
+                setGmtOffset(val);
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem('laratoneta_gmt_offset', val);
+                }
+              }}
+              className="w-full h-10 px-3 bg-[#F8F8F8] border-[2px] border-black rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:bg-white"
+            >
+              <option value="-3">🇦🇷 GMT -3 (Buenos Aires, Argentina)</option>
+              <option value="-4">GMT -4 (Santiago / La Paz / Asunción)</option>
+              <option value="-5">GMT -5 (Bogotá / Lima / Miami)</option>
+              <option value="-6">GMT -6 (Ciudad de México)</option>
+              <option value="0">GMT 0 (UTC)</option>
+              <option value="1">GMT +1 (Madrid / Europa Central)</option>
+            </select>
+          </div>
 
           {/* Webhook URL Box */}
           <div className="space-y-1.5">
